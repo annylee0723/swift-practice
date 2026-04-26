@@ -1,7 +1,7 @@
 import SwiftUI
 import SwiftData
 
-struct ContentView: View {
+struct HomeView: View {
     // MARK: - SwiftData 연결
     @Environment(\.modelContext) private var modelContext
     
@@ -114,64 +114,31 @@ struct ContentView: View {
     // MARK: - 액션 함수들
     
     private func addTrash() {
-        let newTrash = TrashEntry(
+        let service = EntryService(modelContext: modelContext)
+        service.addTrash(
             content: "오늘의 빡침 #\(trashes.count + 1)",
             intensity: Int.random(in: 1...5)
         )
-        modelContext.insert(newTrash)
         lastAction = "🗑️ 쓰레기 버림 (총 \(trashes.count + 1)개)"
     }
     
     private func addTreasure() {
-        let newTreasure = TreasureEntry(
+        let service = EntryService(modelContext: modelContext)
+        service.addTreasure(
             content: "오늘의 행복 #\(treasures.count + 1)",
             sparkleScore: Int.random(in: 1...5)
         )
-        modelContext.insert(newTreasure)
         lastAction = "💎 보물 저장 (총 \(treasures.count + 1)개)"
     }
     
     private func deleteAll() {
-        for trash in trashes {
-            modelContext.delete(trash)
-        }
-        for treasure in treasures {
-            modelContext.delete(treasure)
-        }
+        let service = EntryService(modelContext: modelContext)
+        service.deleteAll(trashes: trashes, treasures: treasures)
         lastAction = "전부 삭제 완료 ✨"
     }
 }
 
-// MARK: - StatCard 컴포넌트
-struct StatCard: View {
-    let emoji: String
-    let label: String
-    let count: Int
-    let color: Color
-    
-    var body: some View {
-        VStack(spacing: 8) {
-            Text(emoji)
-                .font(.system(size: 40))
-            
-            Text("\(count)")
-                .font(.system(size: 36, weight: .bold, design: .rounded))
-                .foregroundStyle(color)
-                .contentTransition(.numericText())
-            
-            Text(label)
-                .font(.caption)
-                .foregroundStyle(.secondary)
-        }
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, 20)
-        .background(Color.white.opacity(0.7))
-        .cornerRadius(16)
-        .shadow(color: .black.opacity(0.05), radius: 10, y: 4)
-    }
-}
-
 #Preview {
-    ContentView()
+    HomeView()
         .modelContainer(for: [TrashEntry.self, TreasureEntry.self], inMemory: true)
 }
